@@ -27,7 +27,7 @@
             </objects>
             <point key="canvasLocation" x="-863" y="-56"/>
         </scene>
-        <!--Item-->
+        <!--時計-->
         <scene sceneID="s0d-6b-0kx">
             <objects>
                 <viewController id="Y6W-OH-hqX" customClass="TimerViewController" customModule="Timer_Todo" customModuleProvider="target" sceneMemberID="viewController">
@@ -105,7 +105,7 @@
                             <constraint firstItem="FF5-G2-WdH" firstAttribute="leading" secondItem="vDu-zF-Fre" secondAttribute="leading" constant="10" id="tGJ-vR-LYx"/>
                         </constraints>
                     </view>
-                    <tabBarItem key="tabBarItem" title="Item" image="Timer" selectedImage="Timer" id="xvr-TB-Y84"/>
+                    <tabBarItem key="tabBarItem" title="時計" image="Timer" selectedImage="Timer" id="xvr-TB-Y84"/>
                     <navigationItem key="navigationItem" id="cQE-fw-R9c"/>
                     <simulatedTabBarMetrics key="simulatedBottomBarMetrics"/>
                     <connections>

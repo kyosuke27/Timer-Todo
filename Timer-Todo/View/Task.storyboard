@@ -44,7 +44,7 @@
                                     <outlet property="delegate" destination="Y6W-OH-hqX" id="vpH-DG-Kod"/>
                                 </connections>
                             </tableView>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="T2Y-hh-iL3">
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="T2Y-hh-iL3" userLabel="Add Task">
                                 <rect key="frame" x="100" y="704" width="193" height="40"/>
                                 <color key="backgroundColor" white="0.33333333333333331" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <constraints>
@@ -264,11 +264,11 @@
             </objects>
             <point key="canvasLocation" x="2875.5725190839694" y="-56.338028169014088"/>
         </scene>
-        <!--Item-->
+        <!--タスク-->
         <scene sceneID="3n9-Wv-lcp">
             <objects>
                 <navigationController automaticallyAdjustsScrollViewInsets="NO" id="Id6-20-uZY" customClass="TaskNavigationController" customModule="Timer_Todo" customModuleProvider="target" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="Item" image="Task" selectedImage="Task" id="XGL-Nw-1ts"/>
+                    <tabBarItem key="tabBarItem" title="タスク" image="Task" selectedImage="Task" id="XGL-Nw-1ts"/>
                     <toolbarItems/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="VPd-Eh-D3D">
                         <rect key="frame" x="0.0" y="59" width="393" height="44"/>

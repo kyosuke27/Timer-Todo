@@ -15,6 +15,7 @@ class AddTaskViewController: UIViewController, UIPickerViewDelegate,
     let minuteArray = Array(0...59)
     let secondArray = Array(0...59)
 
+
     let dataList = [Array(0...23), Array(0...59), Array(0...59)]
     override func viewDidLoad() {
         timerPickerView.delegate = self
@@ -107,6 +108,7 @@ class AddTaskViewController: UIViewController, UIPickerViewDelegate,
         }
         presentationController.delegate?.presentationControllerDidDismiss?(
             presentationController)
+
     }
 
     // Realmへデータの登録
