@@ -23,6 +23,7 @@
 <p>Timer-TodoはSwift 5のiOSアプリです。既存画面はUIKitとStoryboardで構成され、今日の画面にSwiftUIを導入する途中です。Xcodeでは <code>Timer-Todo.xcworkspace</code> を開きます。依存関係はCocoaPodsで管理し、RealmSwiftと広告・同意関連ライブラリを使用しています。リポジトリ内にCI設定は見当たりませんでした。</p>
 <p>調査時は <code>feature/switch_segment_scene</code>（<code>ce86ede</code>）に、時間計算、SwiftUI画面と接続、初回案内、広告同意処理、開発方針の未コミット差分がありました。時間計算の固定日時チェック6件は通過しました。アプリのビルドと移行前後の画面比較は実装時の検証です。</p>
 <h2>着手順</h2>
+<p>時間計算、タイマータブ、初回案内の既存差分は <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> にまとめ、確認待ちです。以下に各項目の受入条件を記載します。</p>
 <ol>
   <li><a href="#TODAY">今日の時計</a> — 時間計算 → タイマータブ → 初回案内</li>
   <li><a href="#TASKS">今日の未完了タスク</a> — 今日の時計の完了後、取得処理 → 画面表示を検討します。</li>
@@ -31,7 +32,7 @@
 <p>今日の経過時間と残り時間を同じ画面で確認できるようにします。</p>
 <article id="TODAY-01">
 <h3>TODAY-01 今日の時間を計算</h3>
-<p>依存するPRはありません。最初の着手候補です。 <a href="開発進捗表.html#TODAY-01">進捗</a></p>
+<p>時間計算は画面表示の前提です。Draft PR #57 で確認します。 <a href="開発進捗表.html#TODAY-01">進捗</a></p>
 <dl><dt>対象</dt><dd><code>GetTodayProgressUseCase.swift</code> と <code>Tests/TodayProgressChecks.swift</code> を確認します。日時とカレンダーから当日の経過秒数、残り秒数、経過割合を計算します。</dd>
 <dt>受入条件</dt><dd>東京の午前0時、正午、日付変更の1秒前、翌日午前0時と、ロサンゼルスの23時間・25時間の日で期待値に一致します。</dd>
 <dt>確認方法</dt><dd>下記の固定日時チェックを実行します。アプリのターゲットに組み込む設定は TODAY-02 で確認します。</dd></dl>
