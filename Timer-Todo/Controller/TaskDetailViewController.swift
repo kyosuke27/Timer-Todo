@@ -132,7 +132,7 @@ extension TaskDetailViewController {
             realm.add(task)
         }
     }
-    
+
     // 画面遷移時
     override func viewWillDisappear(_ animated: Bool) {
         var isDone = false
@@ -145,7 +145,7 @@ extension TaskDetailViewController {
         // updateTaskを呼び出す
         updateTask(totalTime: remainingTime, isDone: isDone)
     }
-    
+
 }
 
 extension TaskDetailViewController: BackgroundTimerDelegate {

@@ -101,9 +101,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         // 時計画面の説明
         let timerPage = OnboardingContentViewController(
-            title: "いま、この瞬間をキャッチ",
-            body: "大きなデジタル時計で現在時刻をひと目で確認。\n画面上部の日付ラベルで「今日」がいつかをしっかり把握。\n",
-            image: UIImage(named: "TimerScene"), buttonText: "", action: nil)
+            title: String(localized: "today.onboarding.title"),
+            body: String(localized: "today.onboarding.body"),
+            image: UIImage(
+                systemName: "hourglass.circle.fill",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 96)
+            )?.withTintColor(.systemTeal, renderingMode: .alwaysOriginal),
+            buttonText: "",
+            action: nil
+        )
         // 時計画面の設定
         timerPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
         timerPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)

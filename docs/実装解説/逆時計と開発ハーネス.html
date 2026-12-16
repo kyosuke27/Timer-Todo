@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逆時計と開発ハーネスの実装解説</title>
+<style>
+body { max-width: 58rem; margin: auto; padding: 1.5rem; font: 1rem/1.7 system-ui, sans-serif; color: #172537; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #eff5f3; padding: 1rem; }
+img { max-width: min(100%,25rem); height: auto; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../index.html">開発資料</a> / <a href="../開発進捗表.html">開発進捗表</a></p>
+<h1>逆時計と開発ハーネスの実装解説</h1>
+<p>タイマータブを開くと、今日が始まってからの経過時間と、翌日が始まるまでの残り時間を同時に確認できます。これまでのブランチには、タスクタイマーの復帰処理、広告表示、アイコン更新、開発資料の変更も含まれます。これらをまとめてレビューします。</p>
+<h2>変更前後</h2>
+<ul>
+<li>タイマー画面は時刻や残り時間を切り替える表示から、今日の経過時間と残り時間を同時に並べる表示へ変わります。</li>
+<li>時間計算では、利用者のカレンダーが示す日付の境界を使います。夏時間の切り替えで一日が23時間や25時間になる日も計算できます。</li>
+<li>開発資料から、着手順、受入条件、作業中のPRを確認できます。</li>
+</ul>
+<h2>シミュレータでの起動結果</h2>
+<figure>
+<img src="assets/overview/初回の同意案内.png" alt="今日の画面の上に広告の同意案内が表示された状態">
+<figcaption>iPhone 17 Pro、iOS 26.2、日本語の環境で、このPRのアプリ差分をビルドして起動しました。タイマータブと初回の同意案内を確認しました。同意後の画面とタスク操作は確認待ちです。</figcaption>
+</figure>
+<h2>今日の経過時間と残り時間</h2>
+<figure><pre>現在時刻と端末のカレンダー
+  ↓ 20–23行で当日の開始と終了を取得
+  ↓ 25–29行で経過秒・残り秒・経過割合を計算
+今日の画面に経過時間と残り時間を表示</pre><figcaption>時間計算の流れを示す図です。</figcaption></figure>
+<p><a href="../../Timer-Todo/Application/UseCase/GetTodayProgressUseCase.swift">GetTodayProgressUseCase.swift</a> 20〜31行</p>
+<pre><code>20      func callAsFunction(at date: Date, calendar: Calendar) -&gt; TodayProgress {
+21          guard let day = calendar.dateInterval(of: .day, for: date) else {
+22              return TodayProgress(elapsedSeconds: 0, remainingSeconds: 0, fraction: 0)
+23          }
+24
+25          let elapsed = date.timeIntervalSince(day.start)
+26          return TodayProgress(
+27              elapsedSeconds: Int(elapsed.rounded(.down)),
+28              remainingSeconds: Int(day.end.timeIntervalSince(date).rounded(.up)),
+29              fraction: elapsed / day.duration
+30          )
+31      }</code></pre>
+<p>20行の <code>callAsFunction</code> は、Swiftで値を関数のように呼び出せる構文です。21〜23行は、指定されたカレンダーから一日分の区間を求め、取得できない場合はゼロを返します。25行は開始時刻との差を秒数で取得します。26〜30行はその差を切り捨てた経過秒数、終了時刻までの差を切り上げた残り秒数、一日全体に対する経過割合を返します。31行で処理を閉じます。東京の正午には経過と残りがそれぞれ12時間です。</p>
+<h2>確認手順と結果</h2>
+<ol>
+<li>東京の午前0時・正午・翌日の直前・翌日午前0時と、ロサンゼルスの夏時間の開始日と終了日を固定日時チェックで実行しました。6件すべて通過しました。</li>
+<li>タイマータブの表示、翌日への更新、タスクの追加と完了、再起動後のデータ、初回案内、広告の同意画面を確認します。</li>
+<li>独立レビューで、広告の表示先とバックグラウンドからの復帰時刻の取得に強制アンラップと強制キャストがあることを確認しました。マージ前に該当経路の安全性を確認します。</li>
+</ol>
+</main>
+</body>
+</html>

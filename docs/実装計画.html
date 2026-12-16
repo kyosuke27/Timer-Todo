@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer-Todo 実装計画 | Timer-Todo</title>
+<style>
+  body { max-width: 54rem; margin: auto; padding: 2rem 1.25rem; color: #172537; background: #f8fafc; font: 1rem/1.75 system-ui, sans-serif; }
+  h1, h2, h3 { line-height: 1.4; }
+  a { color: #145696; text-underline-offset: .18em; }
+  article { padding-block: .5rem; border-top: 1px solid #ccd5de; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #e8eef4; }
+  dt { font-weight: 700; }
+  dd { margin: 0 0 .6rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Timer-Todo 実装計画</h1>
+<p><a href="index.html">開発資料</a> / <a href="開発方針.html">開発方針</a> / <a href="開発進捗表.html">開発進捗表</a></p>
+<p>今日がどれだけ経過し、あとどれだけ残っているかをタイマータブで確認できるようにします。まず時間計算を検証し、その結果をSwiftUIの画面に組み込みます。</p>
+<h2>現状</h2>
+<p>Timer-TodoはSwift 5のiOSアプリです。既存画面はUIKitとStoryboardで構成され、今日の画面にSwiftUIを導入する途中です。Xcodeでは <code>Timer-Todo.xcworkspace</code> を開きます。依存関係はCocoaPodsで管理し、RealmSwiftと広告・同意関連ライブラリを使用しています。リポジトリ内にCI設定は見当たりませんでした。</p>
+<p>調査時は <code>feature/switch_segment_scene</code>（<code>ce86ede</code>）に、時間計算、SwiftUI画面と接続、初回案内、広告同意処理、開発方針の未コミット差分がありました。時間計算の固定日時チェック6件は通過しました。アプリのビルドと移行前後の画面比較は実装時の検証です。</p>
+<h2>着手順</h2>
+<ol>
+  <li><a href="#TODAY">今日の時計</a> — 時間計算 → タイマータブ → 初回案内</li>
+  <li><a href="#TASKS">今日の未完了タスク</a> — 今日の時計の完了後、取得処理 → 画面表示を検討します。</li>
+</ol>
+<h2 id="TODAY">今日の時計</h2>
+<p>今日の経過時間と残り時間を同じ画面で確認できるようにします。</p>
+<article id="TODAY-01">
+<h3>TODAY-01 今日の時間を計算</h3>
+<p>依存するPRはありません。最初の着手候補です。 <a href="開発進捗表.html#TODAY-01">進捗</a></p>
+<dl><dt>対象</dt><dd><code>GetTodayProgressUseCase.swift</code> と <code>Tests/TodayProgressChecks.swift</code> を確認します。日時とカレンダーから当日の経過秒数、残り秒数、経過割合を計算します。</dd>
+<dt>受入条件</dt><dd>東京の午前0時、正午、日付変更の1秒前、翌日午前0時と、ロサンゼルスの23時間・25時間の日で期待値に一致します。</dd>
+<dt>確認方法</dt><dd>下記の固定日時チェックを実行します。アプリのターゲットに組み込む設定は TODAY-02 で確認します。</dd></dl>
+</article>
+<pre><code>check_dir=$(mktemp -d)
+swiftc Timer-Todo/Application/UseCase/GetTodayProgressUseCase.swift   Tests/TodayProgressChecks.swift -o "$check_dir/today-checks" &amp;&amp; "$check_dir/today-checks"</code></pre>
+<article id="TODAY-02">
+<h3>TODAY-02 タイマータブをSwiftUI化</h3>
+<p><a href="#TODAY-01">TODAY-01</a>の完了後に着手します。 <a href="開発進捗表.html#TODAY-02">進捗</a></p>
+<dl><dt>対象</dt><dd><code>TimerViewController.swift</code> と <code>Timer.storyboard</code> から <code>TodayContainer</code> を表示します。画面、状態更新、日英の文字列、Xcodeのターゲット設定をこのPRに含めます。</dd>
+<dt>受入条件</dt><dd>日付、経過時間、残り時間が同時に読めます。タイマータブへ戻ったとき、アプリ復帰時、午前0時に表示が更新されます。</dd>
+<dt>確認方法</dt><dd>既存版と変更後をシミュレータで比較します。時刻とタブ切り替え、日英、ライト・ダーク、文字拡大、既存タスクの追加・完了・履歴・再起動後の表示、設定、広告と同意の経路を確認します。</dd></dl>
+</article>
+<article id="TODAY-03">
+<h3>TODAY-03 初回案内を更新</h3>
+<p><a href="#TODAY-02">TODAY-02</a>の完了後に着手します。 <a href="開発進捗表.html#TODAY-03">進捗</a></p>
+<dl><dt>対象</dt><dd><code>SceneDelegate.swift</code> と案内に使うローカライズを更新します。</dd>
+<dt>受入条件</dt><dd>初回の利用者が経過時間と残り時間の見方を理解でき、案内が実際の画面と一致します。</dd>
+<dt>確認方法</dt><dd>新規インストールと案内表示済みの状態で起動し、日英の文言、アイコン、再起動時の挙動を確認します。案内に必要な文字列はこのPRに含めます。</dd></dl>
+</article>
+<h2 id="TASKS">今日の未完了タスク</h2>
+<p>今日の時計と一緒に未完了タスクを確認できるようにします。</p>
+<article id="TASKS-01">
+<h3>TASKS-01 未完了タスクと所要時間を取得</h3>
+<p><a href="#TODAY">TODAY</a>の完了後に着手します。 <a href="開発進捗表.html#TASKS-01">進捗</a></p>
+<dl><dt>対象</dt><dd><code>Task.swift</code> とタスクの保存・取得経路を確認し、既存データを読み取るリポジトリと取得処理を用意します。</dd>
+<dt>受入条件</dt><dd>対象の未完了タスクと所要時間を取得でき、元のタスクや履歴を保持します。</dd>
+<dt>確認方法</dt><dd>空一覧、完了済みタスク混在、所要時間が未入力の既存データを使い、対象件数と計算結果、読み取り後の保存値を確認します。</dd></dl>
+</article>
+<article id="TASKS-02">
+<h3>TASKS-02 今日の画面にタスクを表示</h3>
+<p><a href="#TASKS-01">TASKS-01</a>の完了後に着手します。 <a href="開発進捗表.html#TASKS-02">進捗</a></p>
+<dl><dt>対象</dt><dd>今日の画面にタスク一覧を追加し、タスクの変更を表示に反映します。</dd>
+<dt>受入条件</dt><dd>対象タスクと所要時間が読み取れます。該当するタスクがない場合も、その状態が分かります。</dd>
+<dt>確認方法</dt><dd>タスクなし、複数件、追加・完了、別タブからの復帰、再起動、文字サイズ拡大を確認します。時計の更新も確認します。</dd></dl>
+</article>
+<h2>未決事項</h2>
+<ul>
+  <li>既存の広告同意差分はメインスレッドでの表示に関わります。タイマータブと独立して扱えるか確認し、必要なら同意が必要・不要・エラーの各起動経路を検証する個別PRを作ります。</li>
+  <li>未完了タスクを「今日」に含める条件、並び順、所要時間のないタスクの表示は、既存データを確認してから決めます。</li>
+  <li>利用者数の評価指標と、タイマータブに続く移行対象は今後の開発方針で決めます。</li>
+</ul>
+<h2>PRの進め方</h2>
+<p>次実装では着手可能なPRを一つ選びます。既存の未コミット作業を保ち、対象の差分だけを独立した作業ツリーへ移します。仕様を詰め、実装とテストを行い、別担当が受入条件と差分を確認します。</p>
+<p>PR単位の日本語解説を <code>docs/実装解説/</code> に置き、変更前後、判断理由、実コードと行番号、確認手順と結果を記載します。画面変更ではスクリーンショットを添えます。検証後は対象リモートと差分を確認し、Draft PRと解説を進捗表から開けるようにして確認待ちにします。修正は同じPRで再検証し、解説も更新します。明示承認後にマージし、全関連PRのマージ後に親タスクを完了にします。</p>
+</main>
+</body>
+</html>
