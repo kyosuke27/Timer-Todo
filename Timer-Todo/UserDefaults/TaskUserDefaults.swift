@@ -11,6 +11,7 @@ import UIKit
 // UserDefaultsの保存あれこれを格納しているクラス
 class TaskUserDefaults {
     // UserDefaultsのキー
+
     static let userDefaultsKey = "themeKeyColor"
 
     // UserDefaultsの保存

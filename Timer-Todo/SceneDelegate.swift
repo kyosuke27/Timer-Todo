@@ -12,6 +12,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
 
+    let ud = UserDefaults.standard
+
+    //デリゲート
+    weak var delegate: BackgroundTimerDelegate?
+
     func scene(
         _ scene: UIScene, willConnectTo session: UISceneSession,
         options connectionOptions: UIScene.ConnectionOptions
@@ -21,14 +26,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard (scene as? UIWindowScene) != nil else { return }
         let isFirst = UserDefaults.standard.bool(forKey: "isFirstView")
-        if !isFirst{
+        if !isFirst {
             // 初回起動なので、Onboardingを表示
             createOnboard()
             // UserDefaultsに初回起動フラグを保存
             UserDefaults.standard.set(true, forKey: "isFirstView")
         }
-        
-        
+
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
@@ -38,14 +42,32 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
     }
 
+    // バックグラウンドからの復帰
     func sceneDidBecomeActive(_ scene: UIScene) {
-        // Called when the scene has moved from an inactive state to an active state.
-        // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+        // タイマー起動中にバックグラウンドに移動したか？
+        if delegate?.timerIsBackground == true {
+            let calender = Calendar(identifier: .gregorian)
+            // UserDefaultsからバックグラウンドに移動した時間を取得
+            let backgroundTime = ud.value(forKey: "BackgroundTime") as! Date
+            // 現在の時刻
+            let date2 = Date()
+            // 二つの時刻の差からどのくらいバックグラウンドになっていたかを算出
+            let elapsedTime = calender.dateComponents(
+                [.second], from: backgroundTime, to: date2
+            ).second!
+            //経過時間（elapsedTime）をbackgroundTimer.swiftに渡す
+            delegate?.setCurrentTimer(elapsedTime)
+        }
     }
 
+    // バックグラウンドに移動する
     func sceneWillResignActive(_ scene: UIScene) {
-        // Called when the scene will move from an active state to an inactive state.
-        // This may occur due to temporary interruptions (ex. an incoming phone call).
+        // バックグラウンドに移る時の時刻を記録
+        ud.set(Date(), forKey: "BackgroundTime")
+        // タイマーが起動中か判定してバックグラウンドのフラグを立てるかどうか判定する
+        delegate?.checkBackground()
+        // タイマーを破棄する
+        delegate?.deleteTimer()
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {
@@ -76,12 +98,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         topPage.bodyLabel.textColor = .black
         // paddingの設定
         topPage.bottomPadding = 20
-        
+
         // 時計画面の説明
         let timerPage = OnboardingContentViewController(
-            title: "いま、この瞬間をキャッチ",
-            body: "大きなデジタル時計で現在時刻をひと目で確認。\n画面上部の日付ラベルで「今日」がいつかをしっかり把握。\n",
-            image: UIImage(named: "TimerScene"), buttonText: "", action: nil)
+            title: String(localized: "today.onboarding.title"),
+            body: String(localized: "today.onboarding.body"),
+            image: UIImage(
+                systemName: "hourglass.circle.fill",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 96)
+            )?.withTintColor(.systemTeal, renderingMode: .alwaysOriginal),
+            buttonText: "",
+            action: nil
+        )
         // 時計画面の設定
         timerPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
         timerPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)
@@ -91,7 +119,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         timerPage.bodyLabel.textColor = .black
         // paddingの設定
         timerPage.topPadding = 50
-        
+
         // タスク画面の説明
         let taskListPage = OnboardingContentViewController(
             title: "今日のタスクに集中",
@@ -99,7 +127,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 "ここに並ぶのは「今日だけ」のタスク。\n過去のタスクは自動で非表示に。\n一日の範囲に絞ることで、やるべきことが明確になり、生産性アップをサポートします。",
             image: UIImage(named: "TaskList"), buttonText: "", action: nil)
         // タスク画面の設定
-        taskListPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
+        taskListPage.titleLabel.font = UIFont(
+            name: "HelveticaNeue-Bold", size: 30)
         taskListPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)
         taskListPage.view.backgroundColor = .white
         // フォント色を黒にする
@@ -107,13 +136,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         taskListPage.bodyLabel.textColor = .black
         // paddingの設定
         taskListPage.topPadding = 50
-        
+
         // タスク追加画面の説明
         let addTaskPage = OnboardingContentViewController(
             title: "タスクをカンタン登録", body: "「やること」を入力\n所要時間」を分単位で設定するだけで簡単登録！",
             image: UIImage(named: "AddTask"), buttonText: "", action: nil)
         // タスク追加画面の設定
-        addTaskPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
+        addTaskPage.titleLabel.font = UIFont(
+            name: "HelveticaNeue-Bold", size: 30)
         addTaskPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)
         addTaskPage.view.backgroundColor = .white
         // フォント色を黒にする
@@ -121,7 +151,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         addTaskPage.bodyLabel.textColor = .black
         // paddingの設定
         addTaskPage.topPadding = 50
-        
+
         // タスク実行画面の説明
         let doTaskPage = OnboardingContentViewController(
             title: "タイマーで集中管理",
@@ -129,7 +159,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 "画面中央に 残り時間 と プログレスバー を大きく表示。\n視覚的なタイマーで「いま、このタスク」に集中し、クリアするたびに達成感を実感しましょう！\n",
             image: UIImage(named: "DoTask"), buttonText: "", action: nil)
         // タスク実行画面の設定
-        doTaskPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
+        doTaskPage.titleLabel.font = UIFont(
+            name: "HelveticaNeue-Bold", size: 30)
         doTaskPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)
         doTaskPage.view.backgroundColor = .white
         // フォント色を黒にする
@@ -137,7 +168,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         doTaskPage.bodyLabel.textColor = .black
         // paddingの設定
         doTaskPage.topPadding = 50
-        
+
         // 設定画面の説明
         let settingPage = OnboardingContentViewController(
             title: "設定",
@@ -154,7 +185,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 self.window?.makeKeyAndVisible()
             })
         // 設定画面の設定
-        settingPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
+        settingPage.titleLabel.font = UIFont(
+            name: "HelveticaNeue-Bold", size: 30)
         settingPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)
         settingPage.view.backgroundColor = .white
         // フォント色を黒にする

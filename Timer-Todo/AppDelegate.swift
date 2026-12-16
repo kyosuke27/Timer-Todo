@@ -7,6 +7,7 @@
 
 import UIKit
 import Onboard
+import GoogleMobileAds
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -15,6 +16,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        print("********AppDelegate didFinishLaunchingWithOptions called**********")
+        MobileAds.shared.start()
         return true
     }
 

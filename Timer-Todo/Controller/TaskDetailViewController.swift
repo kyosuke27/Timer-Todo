@@ -17,10 +17,22 @@ class TaskDetailViewController: UIViewController {
     @IBOutlet weak var progressBar: KDCircularProgress!
     var task: Task!
     var timer: Timer?
+    // バックグラウンド並行したか確認するためのフラグ
+    var timerIsBackground: Bool = false
     // 残り時間
     var remainingTime: Int = 0
     var previousProgressAmout = 360.0
     override func viewDidLoad() {
+        //SceneDelegateを取得
+        guard
+            let windowScene = UIApplication.shared.connectedScenes.first
+                as? UIWindowScene,
+            let sceneDelegate = windowScene.delegate as? SceneDelegate
+        else {
+            return
+        }
+        //デリゲートを設定
+        sceneDelegate.delegate = self
         taskLabel.text = task.taskName
         remainingTime = task.taskTime
         timerLabel.text = TimerUtil.convertTimerToFormatString(
@@ -120,4 +132,54 @@ extension TaskDetailViewController {
             realm.add(task)
         }
     }
+
+    // 画面遷移時
+    override func viewWillDisappear(_ animated: Bool) {
+        var isDone = false
+        // 値を保存する
+        // タスクが終了している場合には、完了状態にして保存
+        if remainingTime <= 0 {
+            isDone = true
+            remainingTime = 0
+        }
+        // updateTaskを呼び出す
+        updateTask(totalTime: remainingTime, isDone: isDone)
+    }
+
+}
+
+extension TaskDetailViewController: BackgroundTimerDelegate {
+    func setCurrentTimer(_ elapsedTime: Int) {
+        // 残り時間から経過時間を引く（経過時間はバックグラウンドの値）
+        remainingTime -= elapsedTime
+        // タイマーのラベルを更新
+        timerLabel.text = TimerUtil.convertTimerToFormatString(
+            timeSeconds: remainingTime)
+        // プログレスバーの更新
+        updateProgressBar()
+        // 再びタイマーを起動する
+        timer = Timer.scheduledTimer(
+            timeInterval: 1,
+            target: self,
+            selector: #selector(decreaseTimer),
+            userInfo: nil,
+            repeats: true)
+    }
+
+    func deleteTimer() {
+        if timer != nil {
+            timer?.invalidate()
+        }
+    }
+
+    // バックグラウンドへの移行を確認する
+    func checkBackground() {
+        // バックグラウンドに移行する際に呼ばれるメソッド
+        // タイマーが起動しているか確認する
+        // 起動している場合にのみフラグを立てる
+        if timer != nil {
+            timerIsBackground = true
+        }
+    }
+
 }

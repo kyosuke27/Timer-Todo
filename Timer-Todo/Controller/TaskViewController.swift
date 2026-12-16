@@ -1,3 +1,4 @@
+import GoogleMobileAds
 import RealmSwift
 import UIKit
 
@@ -6,6 +7,9 @@ class TaskViewController: UIViewController,
 {
     let userDefaults = UserDefaults.standard
     let jsonDecoder = JSONDecoder()
+
+    // Interstitial広告のインスタンス
+    var interstitial = Interstitial()
 
     @IBOutlet weak var tableView: UITableView!
     var tasks: [Task] = []
@@ -24,25 +28,50 @@ class TaskViewController: UIViewController,
         getTaskData()
         // NavigationBarのBack文言を変更
         navigationItem.backButtonTitle = "一覧に戻る"
-        
+
         // tableViewのセルの大きさを可変に
         tableView.estimatedRowHeight = 66
         tableView.rowHeight = UITableView.automaticDimension
 
+        // 広告の初期化
+        interstitial.loadInterstitial()
+
     }
 
-    // モーダルのスワイプ削除とかでのイベント通知
+    // 追加モーダルが閉じられた際の処理
     func presentationControllerDidDismiss(
         _ presentationController: UIPresentationController
     ) {
         getTaskData()
         tableView.reloadData()
+        // すぐに広告を表示するとエラーになる
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            print("Interstitial広告を表示します")
+            self.showInterStitial(interval: 3)
+        }
+
+    }
+
+    // InterStitial広告を表示する
+    // ランダム数を作成、引数に指定された数値以上であれば表示する
+    func showInterStitial(interval: Int) {
+        // randam数を作る
+        let random = Int.random(in: 1...10)
+        // 3以上だったら広告を表示
+        if random >= interval {
+            print("Interstitial広告を表示します")
+            // InterStitial広告の表示
+            self.interstitial.presentInterstitial()
+        }
     }
 
     // 再度タスク画面が表示された際に利用
+    // タスクの詳細画面から戻ってきた時
     override func viewWillAppear(_ animated: Bool) {
         getTaskData()
         tableView.reloadData()
+        showInterStitial(interval: 3)
+
     }
 
     // attributeText
@@ -183,7 +212,7 @@ extension TaskViewController: UITableViewDataSource {
         let cell =
             tableView.dequeueReusableCell(
                 withIdentifier: "TaskCellView", for: indexPath) as! TaskCell
-        
+
         if task.isDone {
             // タスクは完了しているので、タスクに対して線を引いて完了にする
             cell.taskLabel?.attributedText = strikeThroughText(
@@ -192,7 +221,8 @@ extension TaskViewController: UITableViewDataSource {
                 text: task.formattedTime())
             uiImage = UIImage(
                 systemName: tasks[indexPath.row].returnIconName())
-            cell.registerDataLabel?.text = TimerUtil.convertDateToDisplayFormat(date: task.registerDate)
+            cell.registerDataLabel?.text = TimerUtil.convertDateToDisplayFormat(
+                date: task.registerDate)
 
         } else {
             cell.taskLabel?.attributedText = nil
@@ -201,11 +231,12 @@ extension TaskViewController: UITableViewDataSource {
             // タスク未完了の場合、普通に表示
             cell.taskLabel?.text = task.taskName
             cell.timerLabel?.text = task.formattedTime()
-            cell.registerDataLabel?.text = TimerUtil.convertDateToDisplayFormat(date: task.registerDate)
+            cell.registerDataLabel?.text = TimerUtil.convertDateToDisplayFormat(
+                date: task.registerDate)
 
         }
         cell.cellLabel?.image = uiImage
         return cell
     }
-    
+
 }
