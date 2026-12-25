@@ -41,3 +41,11 @@ fastlane/screenshots/**/*.png
 fastlane/test_output
 
 iOSInjectionProject/
+
+# 自動リリース
+vendor/bundle/
+.bundle/
+fastlane/backup/
+fastlane/screenshots/
+fastlane/README.md
+*.p8

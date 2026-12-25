@@ -1,0 +1,119 @@
+{
+  "simulators": {
+    "iPhone": "iPhone 17 Pro Max",
+    "iPad": "iPad Pro 13-inch (M5)"
+  },
+  "appearance": "light",
+  "wait": 4,
+  "scenes": {
+    "clock": [
+      "-screenshotScene",
+      "clock"
+    ],
+    "list": [
+      "-screenshotScene",
+      "list"
+    ],
+    "timer": [
+      "-screenshotScene",
+      "timer"
+    ],
+    "pink": [
+      "-screenshotScene",
+      "pink"
+    ],
+    "green": [
+      "-screenshotScene",
+      "green"
+    ],
+    "blue": [
+      "-screenshotScene",
+      "blue"
+    ],
+    "widget": "manual"
+  },
+  "panels": [
+    {
+      "file": "01_時計",
+      "scenes": [
+        "clock"
+      ],
+      "title": [
+        "今日は、",
+        "あと何時間？"
+      ],
+      "subtitle": "残り時間が、ひと目でわかる",
+      "background": [
+        "#ffd9a8",
+        "#c9f1ee"
+      ],
+      "color": "#123a40"
+    },
+    {
+      "file": "02_ウィジェット",
+      "scenes": [
+        "widget"
+      ],
+      "title": [
+        "開かなくても",
+        "残り時間が見える"
+      ],
+      "subtitle": "ホーム画面とロック画面のウィジェット",
+      "background": [
+        "#8fe3e6",
+        "#d8f6f4"
+      ],
+      "color": "#0c3b45"
+    },
+    {
+      "file": "03_今日のタスク",
+      "scenes": [
+        "list"
+      ],
+      "title": [
+        "今日のことだけに、",
+        "集中する"
+      ],
+      "subtitle": "昨日までのタスクは、自動で非表示",
+      "background": [
+        "#22b8b6",
+        "#0f8791"
+      ],
+      "color": "#ffffff"
+    },
+    {
+      "file": "04_タイマー",
+      "scenes": [
+        "timer"
+      ],
+      "title": [
+        "1つずつ、",
+        "時間を決めて進める"
+      ],
+      "subtitle": "円のバーで残り時間がわかる",
+      "background": [
+        "#f08a5d",
+        "#c4516c"
+      ],
+      "color": "#ffffff"
+    },
+    {
+      "file": "05_テーマカラー",
+      "scenes": [
+        "pink",
+        "green",
+        "blue"
+      ],
+      "title": [
+        "好きな色で、",
+        "一日を締めくくる"
+      ],
+      "subtitle": "テーマカラーは設定から変更",
+      "background": [
+        "#16294d",
+        "#2a4478"
+      ],
+      "color": "#ffffff"
+    }
+  ]
+}
