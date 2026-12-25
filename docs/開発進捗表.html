@@ -40,7 +40,7 @@
   <main>
     <header>
       <h1>Timer-Todoの進捗・バックログ</h1>
-      <p>最終更新 <time datetime="2026-12-25">2026年12月25日</time> / <a href="index.html">開発資料</a> / <a href="実装計画.html">実装計画</a></p>
+      <p>最終更新 <time datetime="2026-12-26">2026年12月26日</time> / <a href="index.html">開発資料</a> / <a href="実装計画.html">実装計画</a></p>
       <p>実装状況、確認待ちの作業、今後の候補をこの表で管理します。優先度は初期案です。</p>
     </header>
     <div class="filters" id="filters" hidden>
@@ -76,13 +76,13 @@
             <th scope="row"><a href="#TODAY-02">TODAY-02</a></th>
             <td><a href="実装計画.html#TODAY-02">タイマータブをSwiftUI化</a></td>
             <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
-            <td>片方を全画面表示し、タップで切り替えます（テーマカラー対応）。ビルド・表示確認と解説の更新が残っています。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
+            <td>片方を全画面表示し、タップで切り替えます（テーマカラー対応）。iPhoneのシミュレータで切り替えと配色を確認済み。iPadの配置の確認と解説の更新が残っています。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
           </tr>
           <tr id="TODAY-03">
             <th scope="row"><a href="#TODAY-03">TODAY-03</a></th>
             <td><a href="実装計画.html#TODAY-03">初回案内を更新</a></td>
-            <td>PR</td><td><span class="status">進行中</span></td><td>中</td>
-            <td>初回案内をタップ切り替えの表示に合わせます。表示の確認が残っています。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
+            <td>PR</td><td><span class="status">確認待ち</span></td><td>中</td>
+            <td>初回案内をタップ切り替えの表示に合わせます。iPhoneのシミュレータで全6ページを確認済み。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
           </tr>
           <tr id="TASKS">
             <th scope="row"><a href="#TASKS">TASKS</a></th>
@@ -105,32 +105,32 @@
           <tr id="WIDGET-01">
             <th scope="row"><a href="#WIDGET-01">WIDGET-01</a></th>
             <td><a href="実装計画.html#WIDGET-01">逆時計ウィジェット</a></td>
-            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
-            <td>ホーム画面とロック画面に今日の残り時間を表示します。コード追加済み。Xcodeでのビルドと実機表示の確認が残っています。 <a href="実装解説/逆時計ウィジェット.html">実装解説</a></td>
+            <td>PR</td><td><span class="status">確認待ち</span></td><td>高</td>
+            <td>ホーム画面とロック画面に今日の残り時間を表示します。シミュレータでホーム画面の小型と中型を確認済み。ロック画面と実機の確認が残っています。 <a href="実装解説/逆時計ウィジェット.html">実装解説</a></td>
           </tr>
           <tr id="TIMER-01">
             <th scope="row"><a href="#TIMER-01">TIMER-01</a></th>
             <td><a href="実装計画.html#TIMER-01">タスクタイマーの不具合修正</a></td>
-            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
-            <td>止めたタイマーの再開、一覧に戻った後の継続、時間切れ時のマイナス表示を直します。コード修正済み。ビルドと表示の確認が残っています。</td>
+            <td>PR</td><td><span class="status">確認待ち</span></td><td>高</td>
+            <td>止めたタイマーの再開、一覧に戻った後の継続、時間切れ時のマイナス表示を直します。シミュレータで、停止中と動作中にアプリを離れた場合、離れている間の時間切れを確認済み。実機の確認が残っています。</td>
           </tr>
           <tr id="UI-01">
             <th scope="row"><a href="#UI-01">UI-01</a></th>
             <td><a href="実装計画.html#UI-01">タスク画面と初回案内の改善</a></td>
             <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
-            <td>0件の案内、登録の入力チェックと見出し、初回案内、タイマー画面と一覧の見た目を直します。コード修正済み。ビルドと表示の確認が残っています。</td>
+            <td>0件の案内、登録の入力チェックと見出し、初回案内、タイマー画面と一覧の見た目を直します。iPhoneのシミュレータで確認済み。iPadのタイマーの配置の確認が残っています。</td>
           </tr>
           <tr id="ADS-01">
             <th scope="row"><a href="#ADS-01">ADS-01</a></th>
             <td><a href="実装計画.html#ADS-01">全画面広告の頻度を下げる</a></td>
-            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
-            <td>30%の確率・3分以上の間隔にし、登録後と完了後だけ表示します。コード修正済み。ビルドと表示の確認が残っています。</td>
+            <td>PR</td><td><span class="status">確認待ち</span></td><td>高</td>
+            <td>30%の確率・3分以上の間隔にし、登録後と完了後だけ表示します。シミュレータで、タブの切り替えでは出ないことを確認済み。登録後と完了後の実際の表示は未確認です。</td>
           </tr>
           <tr id="RELEASE-01">
             <th scope="row"><a href="#RELEASE-01">RELEASE-01</a></th>
             <td><a href="実装計画.html#RELEASE-01">自動リリースの組み込み</a></td>
-            <td>PR</td><td><span class="status">進行中</span></td><td>中</td>
-            <td>命令と設定を追加済み。APIキーの準備と、Macでの実行確認が残っています。 <a href="自動リリースの仕組み.html">仕組み</a></td>
+            <td>PR</td><td><span class="status">確認待ち</span></td><td>中</td>
+            <td>checkとprepareをMacで実行し、1.6.0（ビルド1）を下書きとして送信済み。審査への提出と公開は未実行です。 <a href="自動リリースの仕組み.html">仕組み</a></td>
           </tr>
         </tbody>
       </table>
