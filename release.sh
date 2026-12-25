@@ -21,10 +21,13 @@ setup() {
   bundle install
   local dir="$HOME/.appstoreconnect" issuer
   mkdir -p "$dir"
-  if [ ! -s "$dir/issuer_id" ]; then
-    read -r -p "Issuer ID（App Store Connect APIの画面に表示）: " issuer
-    printf '%s\n' "$issuer" > "$dir/issuer_id"
-  fi
+  # キーIDやチームIDを間違えて入れると認証で失敗するため、形が合うまで聞き直す
+  local uuid='^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'
+  until grep -Eqs "$uuid" "$dir/issuer_id"; do
+    echo "Issuer IDは、チームキーの一覧の上にある36文字のIDです（例 12345678-abcd-1234-abcd-1234567890ab）"
+    read -r -p "Issuer ID: " issuer
+    printf '%s\n' "${issuer//[[:space:]]/}" > "$dir/issuer_id"
+  done
   # 自分以外が鍵を読めないようにする
   chmod 700 "$dir"
   find "$dir" -type f -exec chmod 600 {} +

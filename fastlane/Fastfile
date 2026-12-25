@@ -31,10 +31,12 @@ def connect
   UI.user_error!("APIキーが複数あります。ASC_KEY_ID=キーID を付けて実行してください") if keys.length > 1
   issuer = File.join(dir, "issuer_id")
   UI.user_error!("Issuer IDが未設定です。先に ./release.sh setup を実行してください") unless File.exist?(issuer)
+  issuer_id = File.read(issuer).strip
+  UI.user_error!("Issuer IDの形が違います。./release.sh setup で入れ直してください") unless issuer_id.match?(/\A\h{8}(-\h{4}){3}-\h{12}\z/)
 
   app_store_connect_api_key(
     key_id: File.basename(keys.first)[/AuthKey_(.+)\.p8/, 1],
-    issuer_id: File.read(issuer).strip,
+    issuer_id: issuer_id,
     key_filepath: keys.first
   )
   Spaceship::ConnectAPI::App.find(APP_ID) ||
