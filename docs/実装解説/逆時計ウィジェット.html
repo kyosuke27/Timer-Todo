@@ -1,0 +1,160 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逆時計ウィジェットの実装</title><style>body{max-width:46rem;margin:auto;padding:1rem;font:1rem/1.7 system-ui,sans-serif;color:#172537;background:#fff}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.75rem;line-height:1.5;background:#f6f8fa;padding:.8rem;border-radius:.5rem}.flow{list-style:none;padding:0}.flow li{border:1px solid #9bb;border-radius:.5rem;padding:.4rem .8rem;background:#eff5f3}.flow li+li{margin-top:1.4rem;position:relative}.flow li+li:before{content:"↓";position:absolute;top:-1.5rem;left:50%}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:.3rem .6rem}pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body><h1>逆時計ウィジェットの実装</h1>
+<p><a href="../開発進捗表.html#WIDGET-01">開発進捗表</a></p>
+<p>アプリを開かなくても、ホーム画面とロック画面で午前0時までの残り時間が見えるようにします。<strong>Xcodeでのビルドと画面表示はまだ確認していません。</strong></p>
+<h2>全体の流れ</h2>
+<p>以下の図はコードの流れを示すもので、実画面ではありません。</p>
+<ol class="flow"><li>利用者がウィジェットを追加する</li><li>iOSが <code>TodayProvider.getTimeline</code> を呼ぶ</li><li><code>WidgetDay.days</code> が7日分の区間を作る</li><li>午前0時ごとに次のエントリへ切り替える</li><li><code>TodayWidgetView</code> がサイズ別に表示する。秒の更新はiOSが行う</li></ol>
+<h2>1. 一日の区間を作る</h2>
+<ol class="flow"><li>今の日時</li><li>今日の午前0時〜翌日の午前0時</li><li>次の区間は翌日の午前0時から</li></ol>
+<p>一日を86,400秒に固定せず、カレンダーから区間を受け取るので、夏時間の日も長さがずれません。</p>
+<p><code>TodayWidget/WidgetDay.swift</code>（16〜27行目）</p><div class="highlight"><pre><span></span><span class="w">    </span><span class="kd">static</span><span class="w"> </span><span class="kd">func</span><span class="w"> </span><span class="nf">days</span><span class="p">(</span><span class="n">from</span><span class="w"> </span><span class="n">now</span><span class="p">:</span><span class="w"> </span><span class="n">Date</span><span class="p">,</span><span class="w"> </span><span class="n">calendar</span><span class="p">:</span><span class="w"> </span><span class="n">Calendar</span><span class="p">,</span><span class="w"> </span><span class="bp">count</span><span class="p">:</span><span class="w"> </span><span class="nb">Int</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="n">WidgetDay</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nv">days</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="n">WidgetDay</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="nv">date</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">now</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="kc">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mf">0.</span><span class="p">.&lt;</span><span class="bp">count</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// 夏時間の日も正しい長さになるよう、カレンダーから区間を取得</span>
+<span class="w">            </span><span class="k">guard</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nv">day</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">calendar</span><span class="p">.</span><span class="n">dateInterval</span><span class="p">(</span><span class="n">of</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">day</span><span class="p">,</span><span class="w"> </span><span class="k">for</span><span class="p">:</span><span class="w"> </span><span class="n">date</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">break</span><span class="w"> </span><span class="p">}</span>
+<span class="w">            </span><span class="n">days</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">WidgetDay</span><span class="p">(</span><span class="n">date</span><span class="p">:</span><span class="w"> </span><span class="n">date</span><span class="p">,</span><span class="w"> </span><span class="n">interval</span><span class="p">:</span><span class="w"> </span><span class="n">day</span><span class="p">.</span><span class="n">start</span><span class="p">...</span><span class="n">day</span><span class="p">.</span><span class="n">end</span><span class="p">))</span>
+<span class="w">            </span><span class="c1">// 次の表示は翌日の午前0時から</span>
+<span class="w">            </span><span class="n">date</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">day</span><span class="p">.</span><span class="n">end</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">days</span>
+<span class="w">    </span><span class="p">}</span>
+</pre></div>
+
+<h2>2. 表示予定をiOSに渡す</h2>
+<ol class="flow"><li>7日分の区間</li><li>エントリに変換</li><li>使い切ったらiOSが再び要求（<code>.atEnd</code>）</li></ol>
+<p><code>TodayWidget/TodayWidget.swift</code>（42〜45行目）</p><div class="highlight"><pre><span></span><span class="w">    </span><span class="kd">func</span><span class="w"> </span><span class="nf">getTimeline</span><span class="p">(</span><span class="k">in</span><span class="w"> </span><span class="n">context</span><span class="p">:</span><span class="w"> </span><span class="n">Context</span><span class="p">,</span><span class="w"> </span><span class="n">completion</span><span class="p">:</span><span class="w"> </span><span class="p">@</span><span class="n">escaping</span><span class="w"> </span><span class="p">(</span><span class="n">Timeline</span><span class="p">&lt;</span><span class="n">TodayEntry</span><span class="p">&gt;)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nv">days</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">WidgetDay</span><span class="p">.</span><span class="n">days</span><span class="p">(</span><span class="n">from</span><span class="p">:</span><span class="w"> </span><span class="n">Date</span><span class="p">(),</span><span class="w"> </span><span class="n">calendar</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">autoupdatingCurrent</span><span class="p">,</span><span class="w"> </span><span class="bp">count</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span>
+<span class="w">        </span><span class="n">completion</span><span class="p">(</span><span class="n">Timeline</span><span class="p">(</span><span class="n">entries</span><span class="p">:</span><span class="w"> </span><span class="n">days</span><span class="p">.</span><span class="bp">map</span><span class="p">(</span><span class="n">TodayEntry</span><span class="p">.</span><span class="kd">init</span><span class="p">),</span><span class="w"> </span><span class="n">policy</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">atEnd</span><span class="p">))</span>
+<span class="w">    </span><span class="p">}</span>
+</pre></div>
+
+<h2>3. サイズごとに表示する</h2>
+<table><tr><th>場所</th><th>表示</th></tr><tr><td>ホーム画面（小・中）</td><td>見出し、残り時間、減っていくバー</td></tr><tr><td>ロック画面（長方形）</td><td>見出し、残り時間、減っていくバー</td></tr><tr><td>ロック画面（円形）</td><td>残りの割合の円と砂時計</td></tr><tr><td>ロック画面（1行）</td><td>残り時間</td></tr></table>
+<p><code>TodayWidget/TodayWidget.swift</code>（57〜103行目）</p><div class="highlight"><pre><span></span><span class="kd">struct</span><span class="w"> </span><span class="nc">TodayWidgetView</span><span class="p">:</span><span class="w"> </span><span class="n">View</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">/// 表示中のウィジェットの種類</span>
+<span class="w">    </span><span class="p">@</span><span class="n">Environment</span><span class="p">(</span><span class="err">\</span><span class="p">.</span><span class="n">widgetFamily</span><span class="p">)</span><span class="w"> </span><span class="kd">private</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">family</span>
+<span class="w">    </span><span class="c1">/// 表示内容</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nv">entry</span><span class="p">:</span><span class="w"> </span><span class="n">TodayEntry</span>
+
+<span class="w">    </span><span class="c1">/// 種類に応じた画面</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nv">body</span><span class="p">:</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="n">View</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">switch</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="p">.</span><span class="n">accessoryInline</span><span class="p">:</span>
+<span class="w">            </span><span class="n">countdown</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="p">.</span><span class="n">accessoryCircular</span><span class="p">:</span>
+<span class="w">            </span><span class="c1">// 一日の残りを円で表示</span>
+<span class="w">            </span><span class="n">ProgressView</span><span class="p">(</span><span class="n">timerInterval</span><span class="p">:</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="n">interval</span><span class="p">,</span><span class="w"> </span><span class="n">countsDown</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">Image</span><span class="p">(</span><span class="n">systemName</span><span class="p">:</span><span class="w"> </span><span class="s">"hourglass"</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="n">currentValueLabel</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">Image</span><span class="p">(</span><span class="n">systemName</span><span class="p">:</span><span class="w"> </span><span class="s">"hourglass"</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="p">.</span><span class="n">progressViewStyle</span><span class="p">(.</span><span class="n">circular</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="n">widgetBackground</span><span class="p">()</span>
+<span class="w">        </span><span class="k">default</span><span class="p">:</span>
+<span class="w">            </span><span class="n">VStack</span><span class="p">(</span><span class="n">alignment</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">leading</span><span class="p">,</span><span class="w"> </span><span class="n">spacing</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">Text</span><span class="p">(</span><span class="s">"widget.remaining"</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">font</span><span class="p">(.</span><span class="n">caption</span><span class="p">.</span><span class="n">weight</span><span class="p">(.</span><span class="n">semibold</span><span class="p">))</span>
+<span class="w">                </span><span class="n">countdown</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">font</span><span class="p">(.</span><span class="n">system</span><span class="p">(</span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="p">.</span><span class="n">accessoryRectangular</span><span class="w"> </span><span class="p">?</span><span class="w"> </span><span class="mi">22</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="n">weight</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">semibold</span><span class="p">,</span><span class="w"> </span><span class="n">design</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">rounded</span><span class="p">))</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">monospacedDigit</span><span class="p">()</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">lineLimit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">minimumScaleFactor</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="w">                </span><span class="c1">// 残り時間に合わせて減るバー</span>
+<span class="w">                </span><span class="n">ProgressView</span><span class="p">(</span><span class="n">timerInterval</span><span class="p">:</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="n">interval</span><span class="p">,</span><span class="w"> </span><span class="n">countsDown</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">EmptyView</span><span class="p">()</span>
+<span class="w">                </span><span class="p">}</span><span class="w"> </span><span class="n">currentValueLabel</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">EmptyView</span><span class="p">()</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">                </span><span class="p">.</span><span class="n">tint</span><span class="p">(.</span><span class="n">mint</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="p">.</span><span class="n">frame</span><span class="p">(</span><span class="n">maxWidth</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">infinity</span><span class="p">,</span><span class="w"> </span><span class="n">maxHeight</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">infinity</span><span class="p">,</span><span class="w"> </span><span class="n">alignment</span><span class="p">:</span><span class="w"> </span><span class="p">.</span><span class="n">leading</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="n">widgetBackground</span><span class="p">()</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">/// 翌日の午前0時までの自動カウントダウン</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">countdown</span><span class="p">:</span><span class="w"> </span><span class="n">Text</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Text</span><span class="p">(</span><span class="n">timerInterval</span><span class="p">:</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="n">interval</span><span class="p">,</span><span class="w"> </span><span class="n">countsDown</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+
+<h2>確認手順</h2>
+<ol><li><code>Timer-Todo.xcworkspace</code> を開き、アプリを実行する</li><li>ホーム画面を長押しし、「今日の逆時計」を各サイズで追加する</li><li>ロック画面の編集から円形、長方形、1行を追加する</li><li>端末の時刻を午前0時の直前にして、切り替わりを確認する</li></ol>
+<h2>今回含めていないもの</h2>
+<p>テーマカラーはウィジェットに反映しません。アプリと設定を共有するApp Groupの登録が必要です。独立レビュー、PR作成、ai-previewへの配置も未実施です。</p></body></html>

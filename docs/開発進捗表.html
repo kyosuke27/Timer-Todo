@@ -40,14 +40,14 @@
   <main>
     <header>
       <h1>Timer-Todoの進捗・バックログ</h1>
-      <p>最終更新 <time datetime="2026-12-17">2026年12月17日</time> / <a href="index.html">開発資料</a> / <a href="実装計画.html">実装計画</a></p>
+      <p>最終更新 <time datetime="2026-12-25">2026年12月25日</time> / <a href="index.html">開発資料</a> / <a href="実装計画.html">実装計画</a></p>
       <p>実装状況、確認待ちの作業、今後の候補をこの表で管理します。優先度は初期案です。</p>
     </header>
     <div class="filters" id="filters" hidden>
       <label>状態
         <select id="status">
           <option value="">すべて</option>
-          <option>未着手</option><option>進行中</option><option>確認待ち</option><option>完了</option><option>候補</option>
+          <option>未着手</option><option>進行中</option><option>確認待ち</option><option>完了</option><option>候補</option><option>取りやめ</option>
         </select>
       </label>
       <label>タスク検索 <input id="search" type="search"></label>
@@ -63,8 +63,8 @@
           <tr id="TODAY">
             <th scope="row"><a href="#TODAY">TODAY</a></th>
             <td><a href="実装計画.html#TODAY">今日の時計</a></td>
-            <td>親タスク</td><td><span class="status">確認待ち</span></td><td>高</td>
-            <td>今日の経過時間と残り時間を同じ画面で確認できるようにします。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
+            <td>親タスク</td><td><span class="status">進行中</span></td><td>高</td>
+            <td>残り時間か経過時間の片方を大きく表示し、画面をタップして切り替えます。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
           </tr>
           <tr id="TODAY-01">
             <th scope="row"><a href="#TODAY-01">TODAY-01</a></th>
@@ -75,32 +75,62 @@
           <tr id="TODAY-02">
             <th scope="row"><a href="#TODAY-02">TODAY-02</a></th>
             <td><a href="実装計画.html#TODAY-02">タイマータブをSwiftUI化</a></td>
-            <td>PR</td><td><span class="status">確認待ち</span></td><td>高</td>
-            <td>TODAY-01の後に、既存の画面差分を仕上げます。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
+            <td>片方を全画面表示し、タップで切り替えます（テーマカラー対応）。ビルド・表示確認と解説の更新が残っています。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
           </tr>
           <tr id="TODAY-03">
             <th scope="row"><a href="#TODAY-03">TODAY-03</a></th>
             <td><a href="実装計画.html#TODAY-03">初回案内を更新</a></td>
-            <td>PR</td><td><span class="status">確認待ち</span></td><td>中</td>
-            <td>TODAY-02の表示内容に初回案内を合わせます。既存の案内差分を使います。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>中</td>
+            <td>初回案内をタップ切り替えの表示に合わせます。表示の確認が残っています。 <a href="https://github.com/kyosuke27/Timer-Todo/pull/57">Draft PR #57</a> · <a href="実装解説/逆時計と開発ハーネス.html">実装解説</a></td>
           </tr>
           <tr id="TASKS">
             <th scope="row"><a href="#TASKS">TASKS</a></th>
             <td><a href="実装計画.html#TASKS">今日の未完了タスク</a></td>
-            <td>親タスク</td><td><span class="status">候補</span></td><td>中</td>
-            <td>今日の時計と一緒に未完了タスクを確認できるようにします。</td>
+            <td>親タスク</td><td><span class="status">取りやめ</span></td><td>中</td>
+            <td>見送り（2026年12月24日）：今日の画面は時計と逆時計に絞り、タスクは並べない。</td>
           </tr>
           <tr id="TASKS-01">
             <th scope="row"><a href="#TASKS-01">TASKS-01</a></th>
             <td><a href="実装計画.html#TASKS-01">未完了タスクと所要時間を取得</a></td>
-            <td>PR</td><td><span class="status">候補</span></td><td>中</td>
-            <td>既存の保存データから今日の表示に必要な情報を読み取ります。</td>
+            <td>PR</td><td><span class="status">取りやめ</span></td><td>中</td>
+            <td>見送り（2026年12月24日）：今日の画面は時計と逆時計に絞り、タスクは並べない。</td>
           </tr>
           <tr id="TASKS-02">
             <th scope="row"><a href="#TASKS-02">TASKS-02</a></th>
             <td><a href="実装計画.html#TASKS-02">今日の画面にタスクを表示</a></td>
-            <td>PR</td><td><span class="status">候補</span></td><td>中</td>
-            <td>未完了タスクと所要時間を表示し、追加・完了後に更新します。</td>
+            <td>PR</td><td><span class="status">取りやめ</span></td><td>中</td>
+            <td>見送り（2026年12月24日）：今日の画面は時計と逆時計に絞り、タスクは並べない。</td>
+          </tr>
+          <tr id="WIDGET-01">
+            <th scope="row"><a href="#WIDGET-01">WIDGET-01</a></th>
+            <td><a href="実装計画.html#WIDGET-01">逆時計ウィジェット</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
+            <td>ホーム画面とロック画面に今日の残り時間を表示します。コード追加済み。Xcodeでのビルドと実機表示の確認が残っています。 <a href="実装解説/逆時計ウィジェット.html">実装解説</a></td>
+          </tr>
+          <tr id="TIMER-01">
+            <th scope="row"><a href="#TIMER-01">TIMER-01</a></th>
+            <td><a href="実装計画.html#TIMER-01">タスクタイマーの不具合修正</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
+            <td>止めたタイマーの再開、一覧に戻った後の継続、時間切れ時のマイナス表示を直します。コード修正済み。ビルドと表示の確認が残っています。</td>
+          </tr>
+          <tr id="UI-01">
+            <th scope="row"><a href="#UI-01">UI-01</a></th>
+            <td><a href="実装計画.html#UI-01">タスク画面と初回案内の改善</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
+            <td>0件の案内、登録の入力チェックと見出し、初回案内、タイマー画面と一覧の見た目を直します。コード修正済み。ビルドと表示の確認が残っています。</td>
+          </tr>
+          <tr id="ADS-01">
+            <th scope="row"><a href="#ADS-01">ADS-01</a></th>
+            <td><a href="実装計画.html#ADS-01">全画面広告の頻度を下げる</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>高</td>
+            <td>30%の確率・3分以上の間隔にし、登録後と完了後だけ表示します。コード修正済み。ビルドと表示の確認が残っています。</td>
+          </tr>
+          <tr id="RELEASE-01">
+            <th scope="row"><a href="#RELEASE-01">RELEASE-01</a></th>
+            <td><a href="実装計画.html#RELEASE-01">自動リリースの組み込み</a></td>
+            <td>PR</td><td><span class="status">進行中</span></td><td>中</td>
+            <td>命令と設定を追加済み。APIキーの準備と、Macでの実行確認が残っています。 <a href="自動リリースの仕組み.html">仕組み</a></td>
           </tr>
         </tbody>
       </table>
