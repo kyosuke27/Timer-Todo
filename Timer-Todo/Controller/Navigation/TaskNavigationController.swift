@@ -19,6 +19,8 @@ class TaskNavigationController: UINavigationController {
     }
 
     override func viewWillAppear(_ animated: Bool) {
+        // 子画面（TimerViewControllerなど）にも表示前の通知を届けるため、親の処理を必ず呼ぶ
+        super.viewWillAppear(animated)
         let themeColorType = TaskUserDefaults.getThemeColor()
         let themeColor = ThemeColor(rawValue: themeColorType) ?? .default
         setNavigationTheme(type: themeColor)
