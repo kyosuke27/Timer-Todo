@@ -4,6 +4,8 @@ class Interstitial: NSObject, FullScreenContentDelegate, ObservableObject {
     @Published var interstitialAdLoaded: Bool = false
 
     var interstitialAd: InterstitialAd?
+    /// 最後に広告を表示した日時。未表示なら `nil`
+    private(set) var lastShownAt: Date?
 
     override init() {
         super.init()
@@ -54,6 +56,7 @@ class Interstitial: NSObject, FullScreenContentDelegate, ObservableObject {
     // 表示通知
     func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) {
         print("インタースティシャル広告を表示しました")
+        lastShownAt = Date()
         self.interstitialAdLoaded = false
     }
 
@@ -61,6 +64,8 @@ class Interstitial: NSObject, FullScreenContentDelegate, ObservableObject {
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
         print("インタースティシャル広告を閉じました")
         self.interstitialAdLoaded = false
-        self.loadInterstitial()  // 広告を閉じた後に新しい広告を読み込む
+        // 広告は1回しか使えないため、表示したものを破棄して次を読み込む
+        interstitialAd = nil
+        self.loadInterstitial()
     }
 }

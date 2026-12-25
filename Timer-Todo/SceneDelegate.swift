@@ -85,10 +85,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func createOnboard() {
         // トップオンボーディング画面
         let topPage = OnboardingContentViewController(
-            title: "Todyタスクへようこそ！",
-            body:
-                "あなたの「今日」にフォーカスした、シンプル×パワフルなタスク管理アプリです。\n今日のタスクをクリアするたびに、達成感と集中力が高まる――\nTodyタスクで、あなたの一日をもっとクリアに、もっともっと充実させましょう！",
-            image: UIImage(named: "timer"), buttonText: "", action: nil)
+            title: String(localized: "onboarding.welcome.title"),
+            body: String(localized: "onboarding.welcome.body"),
+            image: UIImage(
+                systemName: "clock.badge.checkmark",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 96)
+            )?.withTintColor(.systemTeal, renderingMode: .alwaysOriginal),
+            buttonText: "", action: nil)
         // TopPageのフォント設定
         topPage.titleLabel.font = UIFont(name: "HelveticaNeue-Bold", size: 30)
         topPage.bodyLabel.font = UIFont(name: "HelveticaNeue", size: 20)
@@ -122,9 +125,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         // タスク画面の説明
         let taskListPage = OnboardingContentViewController(
-            title: "今日のタスクに集中",
-            body:
-                "ここに並ぶのは「今日だけ」のタスク。\n過去のタスクは自動で非表示に。\n一日の範囲に絞ることで、やるべきことが明確になり、生産性アップをサポートします。",
+            title: String(localized: "onboarding.list.title"),
+            body: String(localized: "onboarding.list.body"),
             image: UIImage(named: "TaskList"), buttonText: "", action: nil)
         // タスク画面の設定
         taskListPage.titleLabel.font = UIFont(
@@ -139,7 +141,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         // タスク追加画面の説明
         let addTaskPage = OnboardingContentViewController(
-            title: "タスクをカンタン登録", body: "「やること」を入力\n所要時間」を分単位で設定するだけで簡単登録！",
+            title: String(localized: "onboarding.add.title"),
+            body: String(localized: "onboarding.add.body"),
             image: UIImage(named: "AddTask"), buttonText: "", action: nil)
         // タスク追加画面の設定
         addTaskPage.titleLabel.font = UIFont(
@@ -154,9 +157,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         // タスク実行画面の説明
         let doTaskPage = OnboardingContentViewController(
-            title: "タイマーで集中管理",
-            body:
-                "画面中央に 残り時間 と プログレスバー を大きく表示。\n視覚的なタイマーで「いま、このタスク」に集中し、クリアするたびに達成感を実感しましょう！\n",
+            title: String(localized: "onboarding.timer.title"),
+            body: String(localized: "onboarding.timer.body"),
             image: UIImage(named: "DoTask"), buttonText: "", action: nil)
         // タスク実行画面の設定
         doTaskPage.titleLabel.font = UIFont(
@@ -171,9 +173,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         // 設定画面の説明
         let settingPage = OnboardingContentViewController(
-            title: "設定",
-            body: "ページアプリのカラーテーマの変更も可能です。\nお好きな色を選んでアプリの雰囲気を変えてみましょう。",
-            image: UIImage(named: "Setting"), buttonText: "始める",
+            title: String(localized: "onboarding.setting.title"),
+            body: String(localized: "onboarding.setting.body"),
+            image: UIImage(named: "Setting"), buttonText: String(localized: "onboarding.start"),
             action: {
                 // 最後のページなのでメイン画面への遷移
                 let storyboard = UIStoryboard(name: "Main", bundle: nil)
@@ -205,7 +207,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 topPage, timerPage, taskListPage, addTaskPage, doTaskPage,
                 settingPage,
             ])
-        onboardingVC?.pageControl.tintColor = .black
+        // 白い背景でも見えるよう、ページの目印の色を指定
+        onboardingVC?.pageControl.pageIndicatorTintColor = .lightGray
+        onboardingVC?.pageControl.currentPageIndicatorTintColor = .black
         // 背景色を白に設定
         window?.rootViewController = onboardingVC
     }
