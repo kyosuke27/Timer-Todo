@@ -1,6 +1,7 @@
 # encoding: utf-8
 # managed-by: setup-app-release v1
 # このファイルは共通。アプリごとの値は release.json に書く
+require "cfpropertylist"
 require "fileutils"
 require "json"
 require "tmpdir"
@@ -129,20 +130,26 @@ def collect_screenshots
   end
 end
 
+# ビルドしたアプリのInfo.plistはバイナリ形式のため、get_info_plist_value（XML専用）では読めない
+def read_plist(path)
+  CFPropertyList.native_types(CFPropertyList::List.new(file: path).value)
+end
+
 # できたアプリの中身を確認。テスト広告や、版の違う拡張機能のまま出さない
 def check_archive(version)
   app = Dir[File.join(lane_context[SharedValues::XCODEBUILD_ARCHIVE], "Products/Applications/*.app")].first
   UI.user_error!("ビルドしたアプリが見つかりません") if app.nil?
   plist = File.join(app, "Info.plist")
+  info = read_plist(plist)
   CONFIG.fetch("ad_plist_keys", []).each do |key|
-    value = get_info_plist_value(path: plist, key: key).to_s
+    value = info[key].to_s
     UI.user_error!("#{key} が本番の広告IDではありません") if value.empty? || value.start_with?(TEST_AD_PUBLISHER)
   end
   extensions = Dir[File.join(app, "PlugIns/*.appex/Info.plist")]
   expected = CONFIG.fetch("extensions", 0)
   UI.user_error!("拡張機能の数が違います（予定 #{expected}、実際 #{extensions.length}）") unless extensions.length == expected
   [plist, *extensions].each do |path|
-    actual = get_info_plist_value(path: path, key: "CFBundleShortVersionString")
+    actual = read_plist(path)["CFBundleShortVersionString"]
     UI.user_error!("#{path} のバージョンが #{actual} です（予定 #{version}）") unless actual == version
   end
 end
