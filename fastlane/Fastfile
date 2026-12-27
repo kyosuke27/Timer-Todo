@@ -1,0 +1,269 @@
+# encoding: utf-8
+# managed-by: setup-app-release v1
+# このファイルは共通。アプリごとの値は release.json に書く
+require "cfpropertylist"
+require "fileutils"
+require "json"
+require "tmpdir"
+
+default_platform(:ios)
+
+ROOT = File.expand_path("..", FastlaneCore::FastlaneFolder.path)
+CONFIG = JSON.parse(File.read(File.join(ROOT, "fastlane/release.json"), encoding: "UTF-8"))
+APP_ID = CONFIG.fetch("bundle_id")
+LOCALE = CONFIG.fetch("locale")
+# Googleが公開しているテスト広告の発行者ID。提出するアプリに残っていないかの確認に使う
+TEST_AD_PUBLISHER = "ca-app-pub-3940256099942544"
+# App Storeの文字数上限
+TEXT_LIMITS = { "name" => 30, "subtitle" => 30, "keywords" => 100, "promotional_text" => 170, "release_notes" => 4000, "description" => 4000 }.freeze
+# 初めて公開するアプリで必ず要る掲載情報
+FIRST_RELEASE_TEXTS = %w[name description keywords support_url privacy_url].freeze
+
+def metadata_file(name, locale = LOCALE)
+  File.join(ROOT, "fastlane/metadata", locale, "#{name}.txt")
+end
+
+# ~/.appstoreconnect のAPIキーでApp Store Connectに接続
+def connect
+  dir = File.expand_path("~/.appstoreconnect")
+  keys = Dir[File.join(dir, "{,private_keys/}AuthKey_*.p8")]
+  keys.select! { |path| path.include?(ENV["ASC_KEY_ID"]) } if ENV["ASC_KEY_ID"]
+  UI.user_error!("#{dir} に AuthKey_XXXX.p8 がありません") if keys.empty?
+  UI.user_error!("APIキーが複数あります。ASC_KEY_ID=キーID を付けて実行してください") if keys.length > 1
+  issuer = File.join(dir, "issuer_id")
+  UI.user_error!("Issuer IDが未設定です。先に ./release.sh setup を実行してください") unless File.exist?(issuer)
+  issuer_id = File.read(issuer).strip
+  UI.user_error!("Issuer IDの形が違います。./release.sh setup で入れ直してください") unless issuer_id.match?(/\A\h{8}(-\h{4}){3}-\h{12}\z/)
+
+  app_store_connect_api_key(
+    key_id: File.basename(keys.first)[/AuthKey_(.+)\.p8/, 1],
+    issuer_id: issuer_id,
+    key_filepath: keys.first
+  )
+  Spaceship::ConnectAPI::App.find(APP_ID) ||
+    UI.user_error!("App Store Connectに #{APP_ID} がありません。新規アプリは、先にApp Store Connectの画面で登録してください")
+end
+
+# プロジェクトのバージョン。アプリと拡張機能で違う場合は止める
+def project_version
+  text = File.read(File.join(ROOT, CONFIG.fetch("project"), "project.pbxproj"), encoding: "UTF-8")
+  versions = text.scan(/buildSettings = \{(.*?)\n\t\t\t\};/m).flatten.map do |settings|
+    id = settings[/PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)"?;/, 1]
+    settings[/MARKETING_VERSION = "?([^";]+)"?;/, 1] if id == APP_ID || id.to_s.start_with?("#{APP_ID}.")
+  end.compact.uniq
+  UI.user_error!("プロジェクトからバージョンを読み取れません") if versions.empty?
+  UI.user_error!("アプリと拡張機能のバージョンが違います: #{versions.join(', ')}") if versions.length > 1
+  versions.first
+end
+
+# release.json に書かれたテストを実行
+def run_checks
+  CONFIG.fetch("test_commands", []).each { |command| sh("cd #{ROOT.shellescape} && #{command}") }
+  Dir.mktmpdir do |dir|
+    CONFIG.fetch("swift_checks", []).each_with_index do |files, index|
+      binary = File.join(dir, "check#{index}")
+      sh("swiftc", *files.map { |file| File.join(ROOT, file) }, "-o", binary)
+      sh(binary)
+    end
+  end
+end
+
+# 掲載文の有無と文字数を確認
+def check_texts(first_release)
+  required = first_release ? FIRST_RELEASE_TEXTS : %w[release_notes]
+  missing = required.reject { |name| File.exist?(metadata_file(name)) }
+  UI.user_error!("掲載文が足りません: #{missing.map { |name| metadata_file(name) }.join(', ')}") unless missing.empty?
+  TEXT_LIMITS.each do |name, limit|
+    next unless File.exist?(metadata_file(name))
+
+    length = File.read(metadata_file(name), encoding: "UTF-8").strip.length
+    UI.user_error!("#{name} が空です") if length.zero?
+    UI.user_error!("#{name} が長すぎます（#{length}/#{limit}文字）") if length > limit
+  end
+end
+
+# 公開中の版と比べ、新しい版として出せるかを確認。初回リリースなら公開中の版はない
+def check_store(app, version)
+  live = app.get_live_app_store_version
+  check_texts(live.nil?)
+  return UI.message("公開中の版がないため、初回リリースとして扱います") if live.nil?
+
+  unless Gem::Version.new(version) > Gem::Version.new(live.version_string)
+    UI.user_error!("公開中は #{live.version_string} です。#{version} より大きいバージョンにしてください")
+  end
+  locales = live.get_app_store_version_localizations.map(&:locale)
+  UI.message("公開中: #{live.version_string} / 掲載言語: #{locales.join(', ')}")
+  UI.user_error!("ストアの掲載言語に #{LOCALE} がありません（#{locales.join(', ')}）。metadataのフォルダ名とrelease.jsonのlocaleを合わせてください") unless locales.include?(LOCALE)
+  # 新機能の文は掲載言語ごとに必須
+  missing = locales.reject { |locale| File.exist?(metadata_file("release_notes", locale)) }
+  UI.user_error!("新機能の文がない言語があります: #{missing.join(', ')}") unless missing.empty?
+end
+
+# 公開中の掲載文を fastlane/backup に保存
+def backup_store(app)
+  live = app.get_live_app_store_version
+  return if live.nil?
+
+  texts = live.get_app_store_version_localizations.map do |item|
+    { locale: item.locale, description: item.description, keywords: item.keywords,
+      promotional_text: item.promotional_text, release_notes: item.whats_new,
+      support_url: item.support_url, marketing_url: item.marketing_url }
+  end
+  info = app.fetch_live_app_info&.get_app_info_localizations&.map { |item| { locale: item.locale, name: item.name, subtitle: item.subtitle } }
+  path = File.join(ROOT, "fastlane/backup", "#{live.version_string}.json")
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, JSON.pretty_generate(version: live.version_string, app_info: info, texts: texts))
+  UI.success("公開中の掲載文を保存しました: #{path}")
+end
+
+# 完成画像のフォルダから、アップロード用のフォルダを作成
+def collect_screenshots
+  target = File.join(ROOT, "fastlane/screenshots", LOCALE)
+  FileUtils.rm_rf(target)
+  FileUtils.mkdir_p(target)
+  CONFIG.fetch("devices").each do |device|
+    images = Dir[File.join(ROOT, CONFIG.fetch("screenshots_dir"), device, "*.png")].sort
+    UI.user_error!("#{device} のストア画像がありません") if images.empty?
+    UI.user_error!("#{device} のストア画像は10枚までです") if images.length > 10
+    # 並び順は、元のファイル名の順
+    images.each_with_index { |path, index| FileUtils.cp(path, File.join(target, format("%s_%02d.png", device, index + 1))) }
+  end
+end
+
+# ビルドしたアプリのInfo.plistはバイナリ形式のため、get_info_plist_value（XML専用）では読めない
+def read_plist(path)
+  CFPropertyList.native_types(CFPropertyList::List.new(file: path).value)
+end
+
+# できたアプリの中身を確認。テスト広告や、版の違う拡張機能のまま出さない
+def check_archive(version)
+  app = Dir[File.join(lane_context[SharedValues::XCODEBUILD_ARCHIVE], "Products/Applications/*.app")].first
+  UI.user_error!("ビルドしたアプリが見つかりません") if app.nil?
+  plist = File.join(app, "Info.plist")
+  info = read_plist(plist)
+  CONFIG.fetch("ad_plist_keys", []).each do |key|
+    value = info[key].to_s
+    UI.user_error!("#{key} が本番の広告IDではありません") if value.empty? || value.start_with?(TEST_AD_PUBLISHER)
+  end
+  extensions = Dir[File.join(app, "PlugIns/*.appex/Info.plist")]
+  expected = CONFIG.fetch("extensions", 0)
+  UI.user_error!("拡張機能の数が違います（予定 #{expected}、実際 #{extensions.length}）") unless extensions.length == expected
+  [plist, *extensions].each do |path|
+    actual = read_plist(path)["CFBundleShortVersionString"]
+    UI.user_error!("#{path} のバージョンが #{actual} です（予定 #{version}）") unless actual == version
+  end
+end
+
+# 間違えて進めないよう、対象バージョンの入力を必須にする
+def confirm_version(options, command)
+  version = project_version
+  UI.user_error!("実行するには ./release.sh #{command} #{version} と入力してください") unless options[:confirm].to_s == version
+  version
+end
+
+platform :ios do
+  desc "提出できる状態かを確認。App Store Connectには何も書き込まない"
+  lane :check do
+    run_checks
+    version = project_version
+    check_store(connect, version)
+    UI.success("#{version} の事前確認に問題はありません")
+  end
+
+  desc "ビルドして、ビルド・掲載文・画像をアップロード。審査には出さない"
+  lane :prepare do
+    ensure_git_status_clean
+    run_checks
+    version = project_version
+    app = connect
+    check_store(app, version)
+    backup_store(app)
+    collect_screenshots
+
+    # アップロード済みの番号の次を使う。プロジェクトのファイルは書き換えない
+    number = app_store_build_number(app_identifier: APP_ID, live: false, version: version, initial_build_number: 0).to_i + 1
+    container = CONFIG["workspace"] ? { workspace: File.join(ROOT, CONFIG["workspace"]) } : { project: File.join(ROOT, CONFIG["project"]) }
+    build_app(
+      **container,
+      scheme: CONFIG.fetch("scheme"),
+      configuration: "Release",
+      clean: true,
+      output_directory: File.join(ROOT, "build/release"),
+      export_method: "app-store",
+      export_options: { signingStyle: "automatic", teamID: CONFIG.fetch("team_id"), manageAppVersionAndBuildNumber: false },
+      xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{number}",
+      export_xcargs: "-allowProvisioningUpdates"
+    )
+    check_archive(version)
+
+    upload_to_app_store(
+      app_version: version,
+      ipa: lane_context[SharedValues::IPA_OUTPUT_PATH],
+      metadata_path: File.join(ROOT, "fastlane/metadata"),
+      screenshots_path: File.join(ROOT, "fastlane/screenshots"),
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      # 承認後の公開は publish で行う
+      automatic_release: false,
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+    UI.success("#{version} (#{number}) をアップロードしました。まだ審査には出していません")
+  end
+
+  desc "ストア画像だけを差し替え。公開前の版の画像を入れ替える"
+  lane :screenshots do |options|
+    version = confirm_version(options, "screenshots")
+    connect
+    collect_screenshots
+    upload_to_app_store(
+      app_version: version,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      screenshots_path: File.join(ROOT, "fastlane/screenshots"),
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+    UI.success("#{version} のストア画像を差し替えました")
+  end
+
+  desc "アップロード済みの版を審査に提出"
+  lane :submit do |options|
+    version = confirm_version(options, "submit")
+    app = connect
+    draft = app.get_edit_app_store_version
+    UI.user_error!("#{version} の準備ができていません。先に ./release.sh prepare を実行してください") unless draft&.version_string == version
+    detail = begin
+      draft.fetch_app_store_review_detail
+    rescue StandardError
+      nil
+    end
+    contact = [detail&.contact_first_name, detail&.contact_last_name, detail&.contact_phone, detail&.contact_email]
+    UI.user_error!("審査用の連絡先が未入力です。App Store Connectの「App Reviewに関する情報」に入力してください") if contact.any? { |value| value.to_s.empty? }
+
+    # 暗号化の申告は、公開中の版で答えた内容を引き継ぐ。なければ推測せず、fastlaneが止める
+    encryption = app.get_live_app_store_version&.build&.uses_non_exempt_encryption
+    upload_to_app_store(
+      app_version: version,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      submission_information: encryption.nil? ? {} : { export_compliance_uses_encryption: encryption },
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+    UI.success("#{version} を審査に提出しました")
+  end
+
+  desc "承認された版をApp Storeに公開"
+  lane :publish do |options|
+    version = confirm_version(options, "publish")
+    pending = connect.get_pending_release_app_store_version
+    UI.user_error!("#{version} は、承認されて公開を待っている状態ではありません") unless pending&.version_string == version
+    pending.create_app_store_version_release_request
+    UI.success("#{version} を公開しました。ストアへの反映には時間がかかることがあります")
+  end
+end

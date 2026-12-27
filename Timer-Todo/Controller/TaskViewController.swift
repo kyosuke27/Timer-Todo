@@ -1,14 +1,27 @@
+import GoogleMobileAds
 import RealmSwift
 import UIKit
 
-class TaskViewController: UIViewController,
-    UIAdaptivePresentationControllerDelegate
-{
+class TaskViewController: UIViewController {
     let userDefaults = UserDefaults.standard
     let jsonDecoder = JSONDecoder()
 
+    // Interstitial広告のインスタンス
+    var interstitial = Interstitial()
+    /// 全画面広告を表示するかを決めるユースケース
+    private let shouldShowInterstitial = ShouldShowInterstitialUseCase()
+    /// タイマー画面で開いたタスク。一覧に戻ったとき、完了したかの確認に使う
+    private var openedTask: Task?
+
     @IBOutlet weak var tableView: UITableView!
-    var tasks: [Task] = []
+    /// 「タスクを追加」ボタン
+    @IBOutlet weak var addTaskButton: UIButton!
+    /// 現在のテーマカラーを取得するユースケース
+    private let getThemeColor = GetThemeColorUseCase(repository: ThemeColorRepositoryImpl())
+    /// 今日のタスク。変わるたびに、0件の案内を切り替える
+    var tasks: [Task] = [] {
+        didSet { updateEmptyMessage() }
+    }
     // 画面が作成される際に一度だけ
     override func viewDidLoad() {
         tableView.register(
@@ -24,36 +37,67 @@ class TaskViewController: UIViewController,
         getTaskData()
         // NavigationBarのBack文言を変更
         navigationItem.backButtonTitle = "一覧に戻る"
-        
+
         // tableViewのセルの大きさを可変に
         tableView.estimatedRowHeight = 66
         tableView.rowHeight = UITableView.automaticDimension
 
+        // 広告の初期化
+        interstitial.loadInterstitial()
+
     }
 
-    // モーダルのスワイプ削除とかでのイベント通知
-    func presentationControllerDidDismiss(
-        _ presentationController: UIPresentationController
-    ) {
+    /// タスクを登録した後の処理。一覧を更新し、条件を満たせば広告を表示
+    private func didRegisterTask() {
         getTaskData()
         tableView.reloadData()
+        showInterstitialIfNeeded()
+    }
+
+    /// 間隔と確率の条件を満たすときだけ、全画面広告を表示
+    private func showInterstitialIfNeeded() {
+        guard shouldShowInterstitial(now: Date(), lastShownAt: interstitial.lastShownAt) else { return }
+        interstitial.presentInterstitial()
+    }
+
+    /// タスクを完了して一覧に戻ったときだけ、広告の表示を判定
+    ///
+    /// タブを切り替えただけのときや、途中で戻ったときは表示しない
+    /// - Parameter animated: 表示にアニメーションを伴うか
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        let finished = openedTask?.isDone ?? false
+        openedTask = nil
+        if finished {
+            showInterstitialIfNeeded()
+        }
     }
 
     // 再度タスク画面が表示された際に利用
+    // タスクの詳細画面から戻ってきた時
     override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // 設定で変わったテーマカラーを、表示のたびに反映
+        addTaskButton.backgroundColor = .clear
+        addTaskButton.configuration = getThemeColor().primaryButton(
+            title: String(localized: "task.add"), systemImage: "plus")
         getTaskData()
         tableView.reloadData()
     }
 
-    // attributeText
-    func strikeThroughText(text: String) -> NSAttributedString {
-        let attributes: [NSAttributedString.Key: Any] = [
-            .strikethroughStyle: NSUnderlineStyle.single.rawValue,
-            .strikethroughColor: UIColor.black,  // 線の色
-        ]
-        return NSAttributedString(
-            string: text, attributes: attributes)
-
+    /// タスクが0件のときだけ、一覧の背景に案内を表示
+    private func updateEmptyMessage() {
+        guard tasks.isEmpty else {
+            tableView.backgroundView = nil
+            return
+        }
+        let label = UILabel()
+        label.text = String(localized: "task.empty")
+        label.font = .preferredFont(forTextStyle: .body)
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        tableView.backgroundView = label
     }
 
     @IBAction func addTaskAction(_ sender: UIButton) {
@@ -70,7 +114,9 @@ class TaskViewController: UIViewController,
         else {
             return
         }
-        addTaskViewController.presentationController?.delegate = self
+        addTaskViewController.onRegister = { [weak self] in
+            self?.didRegisterTask()
+        }
         // モーダルの表示
         self.present(addTaskViewController, animated: true)
 
@@ -153,7 +199,8 @@ extension TaskViewController: UITableViewDelegate {
                 storyboard.instantiateViewController(
                     withIdentifier: "TaskDetailViewController")
                 as! TaskDetailViewController
-            taskDetailViewController.configure(task: tasks[indexPath.row])
+            taskDetailViewController.configure(task: task)
+            openedTask = task
             tableView.deselectRow(at: indexPath, animated: true)
             // 遷移処理
             navigationController?.pushViewController(
@@ -179,33 +226,12 @@ extension TaskViewController: UITableViewDataSource {
         -> UITableViewCell
     {
         let task = tasks[indexPath.row]
-        var uiImage = UIImage(systemName: task.returnIconName())
         let cell =
             tableView.dequeueReusableCell(
                 withIdentifier: "TaskCellView", for: indexPath) as! TaskCell
-        
-        if task.isDone {
-            // タスクは完了しているので、タスクに対して線を引いて完了にする
-            cell.taskLabel?.attributedText = strikeThroughText(
-                text: task.taskName)
-            cell.timerLabel?.attributedText = strikeThroughText(
-                text: task.formattedTime())
-            uiImage = UIImage(
-                systemName: tasks[indexPath.row].returnIconName())
-            cell.registerDataLabel?.text = TimerUtil.convertDateToDisplayFormat(date: task.registerDate)
 
-        } else {
-            cell.taskLabel?.attributedText = nil
-            cell.timerLabel?.attributedText = nil
-            cell.registerDataLabel?.attributedText = nil
-            // タスク未完了の場合、普通に表示
-            cell.taskLabel?.text = task.taskName
-            cell.timerLabel?.text = task.formattedTime()
-            cell.registerDataLabel?.text = TimerUtil.convertDateToDisplayFormat(date: task.registerDate)
-
-        }
-        cell.cellLabel?.image = uiImage
+        cell.configure(task: task, accentColor: getThemeColor().accentColor)
         return cell
     }
-    
+
 }

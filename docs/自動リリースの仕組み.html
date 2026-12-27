@@ -1,0 +1,16 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自動リリースの仕組み</title>
+<style>body{max-width:46rem;margin:auto;padding:1.2rem;font:1rem/1.75 system-ui,sans-serif;color:#172537;background:#fff}h1,h2{line-height:1.4}a{color:#145696}ol.flow{list-style:none;padding:0}ol.flow li{border:1px solid #9bb;border-radius:.5rem;padding:.5rem .9rem;background:#eff5f3;position:relative}ol.flow li+li{margin-top:1.6rem}ol.flow li+li:before{content:"↓";position:absolute;top:-1.65rem;left:50%}ol.flow li.ok{background:#fff4cf;border-color:#c9a227}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd5de;padding:.4rem .6rem;text-align:left;vertical-align:top}code{background:#eef2f6;padding:0 .25rem;border-radius:.2rem;overflow-wrap:anywhere}</style></head><body>
+<h1>自動リリースの仕組み</h1><p><a href="index.html">開発資料</a> / <a href="開発進捗表.html#RELEASE-01">開発進捗表</a></p>
+<p>新しい版をApp Storeに出す作業を、Macの命令にまとめます。間に人の確認を挟み、確認なしに審査へ出したり公開したりはしません。<strong>ビルド、下書きへのアップロード、審査への提出は、1.6.0で確認済みです。1.6.0は公開済みですが、publishの命令の動作は未確認です。</strong></p>
+<h2>全体の流れ</h2>
+<ol class="flow"><li><code>./release.sh check</code><br>テスト、バージョン、掲載文を確認する。何も送らない</li><li><code>./release.sh prepare</code><br>今の掲載文を保存し、ビルドして、アプリ・掲載文・画像を下書きの版に送る</li><li class="ok">自分がApp Store Connectで内容を確認する</li><li><code>./release.sh submit 1.6.0</code><br>審査に提出する</li><li>Appleの審査</li><li class="ok">承認の連絡を受け、公開してよいかを決める</li><li><code>./release.sh publish 1.6.0</code><br>App Storeに公開する</li></ol>
+<h2>前提になる言葉</h2>
+<table><tr><th>言葉</th><th>意味</th></tr><tr><td>fastlane</td><td>ビルドやApp Storeへの送信を、命令で行うための道具</td></tr><tr><td>APIキー</td><td>パスワードと2段階認証の代わりに、道具がApp Store Connectへ入るための鍵。Macの <code>~/.appstoreconnect/</code> だけに置き、Gitには入れない</td></tr><tr><td>ビルド番号</td><td>同じ1.6.0の中での通し番号。アップロード済みの番号の次を自動で使う</td></tr></table>
+<h2>ファイルの役割</h2>
+<table><tr><th>ファイル</th><th>役割</th></tr><tr><td><code>release.sh</code></td><td>入口</td></tr><tr><td><code>fastlane/Fastfile</code></td><td>手順。全アプリ共通なので書き換えない</td></tr><tr><td><code>fastlane/release.json</code></td><td>このアプリだけの値</td></tr><tr><td><code>fastlane/metadata/</code></td><td>掲載文と審査メモ</td></tr><tr><td><code>docs/ストア画像/</code></td><td>完成した画像。見出しと配色は <code>images.json</code></td></tr></table>
+<h2>途中で止まる条件</h2>
+<ul><li>コミットしていない変更がある（prepare）</li><li>公開中の版と同じか、小さいバージョンになっている</li><li>アプリとウィジェットのバージョンが違う</li><li>広告IDがテスト用のまま</li><li>掲載文が足りない、または文字数を超えている</li><li>提出、公開、画像の差し替えで、バージョンを入力していない</li><li>審査用の連絡先が未入力</li></ul>
+<h2>最初の1回だけ行うこと</h2>
+<ol><li>App Store Connectの「ユーザとアクセス」→「統合」で、チームキーを「App Manager」の権限で作る</li><li><code>AuthKey_XXXX.p8</code> を <code>~/.appstoreconnect/</code> に置く</li><li><code>./release.sh setup</code> を実行し、Issuer IDを入力する</li></ol>
+<h2>自動にしていないこと</h2>
+<p>プライバシーの申告、年齢制限の質問、契約への同意、審査用の連絡先は、本人の判断や個人情報が必要なので、App Store Connectの画面で行います。</p></body></html>

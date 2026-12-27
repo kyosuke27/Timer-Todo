@@ -63,6 +63,7 @@
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="registerButton" destination="VfG-8q-MJB" id="rGb-1A-tNx"/>
                         <outlet property="taskText" destination="5dH-Uv-ox5" id="aQy-2Q-B3Q"/>
                         <outlet property="timerPickerView" destination="F59-nL-yLi" id="VnQ-4U-UhW"/>
                     </connections>

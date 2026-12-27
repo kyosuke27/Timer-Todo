@@ -55,16 +55,17 @@ class GoogleMobileAdsConsentManager: NSObject {
     ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) {
       requestConsentError in
       // [START_EXCLUDE]
-      guard requestConsentError == nil else {
-        return consentGatheringComplete(requestConsentError)
-      }
+      // 同意フォームのWebViewと完了通知をメインアクターで扱う
+      _Concurrency.Task { @MainActor in
+        if let requestConsentError {
+          consentGatheringComplete(requestConsentError)
+          return
+        }
 
-        _ = _Concurrency.Task {
         do {
           // [START load_and_present_consent_form]
           try await ConsentForm.loadAndPresentIfRequired(from: viewController)
           // [END load_and_present_consent_form]
-          // Consent has been gathered.
           consentGatheringComplete(nil)
         } catch {
           consentGatheringComplete(error)

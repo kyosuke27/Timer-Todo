@@ -1,0 +1,34 @@
+{
+  "bundle_id": "com.kyosuke.TodayTask",
+  "team_id": "93WV698C8R",
+  "locale": "ja",
+  "project": "Timer-Todo.xcodeproj",
+  "workspace": "Timer-Todo.xcworkspace",
+  "scheme": "Timer-Todo",
+  "screenshots_dir": "docs/ストア画像",
+  "devices": [
+    "iPhone",
+    "iPad"
+  ],
+  "ad_plist_keys": [
+    "GADApplicationIdentifier",
+    "AdMobSettingViewBannerAdUnitId",
+    "AdmobUnitInterStitialId"
+  ],
+  "extensions": 1,
+  "swift_checks": [
+    [
+      "Timer-Todo/Application/UseCase/GetTodayProgressUseCase.swift",
+      "Tests/TodayProgressChecks.swift"
+    ],
+    [
+      "TodayWidget/WidgetDay.swift",
+      "Tests/WidgetDayChecks.swift"
+    ],
+    [
+      "Timer-Todo/Application/UseCase/ShouldShowInterstitialUseCase.swift",
+      "Tests/InterstitialChecks.swift"
+    ]
+  ],
+  "test_commands": []
+}
